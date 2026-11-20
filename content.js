@@ -6,6 +6,10 @@ window.PORTFOLIO_CONTENT = {
     "email": "jenc@g.skku.edu",
     "links": [
       {
+        "label": "CV",
+        "url": "assets/Chaeun_Lee_CV.pdf"
+      },
+      {
         "label": "GitHub",
         "url": "https://github.com/clhaeun"
       },
@@ -19,8 +23,8 @@ window.PORTFOLIO_CONTENT = {
       }
     ],
     "intro": [
-      "I am interested in how world models and embodied agents can reason about uncertain world states, explore multiple solutions, and connect reasoning to action under computational constraints.",
-      "My research spans embodied planning and adaptation, stochastic recursive reasoning, embodied reasoning benchmark design, and VLA inference on NPUs. I am particularly interested in world models and generative policies that enable agents to learn, reason, and act under uncertainty."
+      "I want to study how world models learn interaction rules that can be reused under changing physical conditions and unfamiliar sequences of events. My longer-term goal is to build interactive worlds where actions have lasting consequences and changes continue beyond an agent’s view.",
+      "My research experience includes embodied planning and recovery, simulation-based evaluation, stochastic recursive reasoning, and efficient VLA inference. Through these projects, I have worked on how agents respond to changed states, explore possible solutions, and carry out repeated inference efficiently."
     ],
     "interests": [
       "World Models",
@@ -39,13 +43,17 @@ window.PORTFOLIO_CONTENT = {
       "imageAlt": "Conceptual illustration of robot execution feedback and recovery decisions after a failed action",
       "paragraphs": [
         "I implemented the RepairAgent baseline for our ICML 2026 work and adapted its generate–repair–revise loop to embodied robot control in RLBench and Genesis.",
-        "Under partial observability, a failed action may change the scene while leaving some progress intact, and the observed failure point may not fully explain what went wrong. I therefore structured the current scene, object/gripper states, execution history, task constraints, and failure signals as feedback to help infer the current state and decide whether to repair locally, continue from that state, or revise the remaining plan.",
-        "This experience led me to questions about how robots can update their understanding of the current state and adapt actions and plans through interaction."
+        "I designed recovery feedback using failed statements, scene and gripper states, execution history, and task constraints. The recovery pipeline preserved completed actions and revised the remaining program from the state reached after a failure.",
+        "This led me to ask how a world model could predict the effects of familiar actions when physical conditions change."
       ],
       "links": [
         {
           "label": "Code",
           "url": "https://github.com/clhaeun/embodied-repairagent"
+        },
+        {
+          "label": "Paper",
+          "url": "https://proceedings.mlr.press/v306/choi26c.html"
         }
       ]
     },
@@ -57,8 +65,8 @@ window.PORTFOLIO_CONTENT = {
       "image": "assets/gram_stochastic_trajectories.png",
       "imageAlt": "Research diagram contrasting deterministic and stochastic latent reasoning trajectories",
       "paragraphs": [
-        "I reproduced GRAM (Generative Recursive reAsoning Models), which aims to deepen reasoning without generating lengthy autoregressive chains of thought. It repeatedly refines latent states through shared Transformer-based modules, while stochastic updates enable the exploration of multiple reasoning paths and possible solutions.",
-        "Across N-Queens, Graph Coloring, and Sudoku, I investigated how this stochastic reasoning process behaves. In my reproduction, I found that failures often came from not generating a correct trajectory rather than selecting the wrong candidate. I then studied how latent stochasticity affects reasoning accuracy and solution diversity."
+        "I reproduced GRAM (Generative Recursive reAsoning Models) on N-Queens, Graph Coloring, and Sudoku, implementing prior/posterior heads, stochastic latent sampling, KL regularization, and training and evaluation pipelines.",
+        "In the settings I evaluated, many failures occurred because no correct candidate was generated. I examined candidate generation and selection separately, and studied how noise distributions, recursion depth, and sample count affected reasoning accuracy and solution diversity."
       ],
       "links": [
         {
@@ -71,12 +79,12 @@ window.PORTFOLIO_CONTENT = {
       "id": "vla-npu",
       "shortTitle": "VLA inference on NPU",
       "title": "Efficient VLA Inference for Robotic Action Generation",
-      "subtitle": "π₀ VLA · BOS NPU · Sep 2026–Present",
+      "subtitle": "π₀ VLA · Many-Core NPU · Sep 2026–Present",
       "image": "assets/example.jpg",
       "imageAlt": "Conceptual VLA dataflow from vision-language prefix states to repeated action refinement on an NPU",
       "paragraphs": [
-        "I am optimizing π₀/VLA inference on a BOS NPU, with recent model-only latency reaching approximately 0.77 s, compared with roughly 4.6 s in early-stage runs.",
-        "I trace the model graph to analyze how intermediate activations and K/V states are produced, stored, moved, and reused. Based on tensor lifetimes, shapes, and reuse patterns, I optimize data placement, compute mapping, and execution structure across the VLM and action expert, including eliminating computations that do not contribute to the final action."
+        "I optimized π₀ inference on a many-core NPU by examining the different execution patterns of its VLM backbone and action expert. The resulting optimizations reduced median action-chunk latency from 800.93 to 707.06 ms (11.72%), with the same context length and refinement steps.",
+        "The VLM backbone processes the observation context once, while the action expert repeatedly refines an action chunk using the same prefix KV. I designed different fusion and data-reuse strategies for these two stages, reducing intermediate writes and repeated prefix-KV movement."
       ],
       "links": [],
       "detailsTitle": "Optimization details",
@@ -84,19 +92,19 @@ window.PORTFOLIO_CONTENT = {
         {
           "title": "Model-Level Dataflow",
           "paragraphs": [
-            "I traced tensor dependencies, memory placement, and reuse patterns across the VLM and action expert to identify costly data movement and unnecessary computation."
+            "The VLM processes an 832-token observation prefix once per action chunk. Across ten refinement steps, the action expert updates a 64-token suffix while reusing the same prefix KV. I used this execution pattern to distinguish data that must be recomputed from data that remains valid."
           ]
         },
         {
           "title": "Shape-Aware Compute Mapping",
           "paragraphs": [
-            "Large VLM projections, frequently repeated Expert layers, and attention operations expose different degrees of parallelism. I adapted sharding, core mapping, and execution granularity to their tensor shapes and execution patterns."
+            "Profiling showed that the VLM projections were compute-bound, while repeated expert execution was more sensitive to memory traffic. I expanded the attention KV block from 32 to 64 tokens, with the query block fixed at 32, to reduce KV traversals and output rescaling steps."
           ]
         },
         {
           "title": "Fusion and State Reuse",
           "paragraphs": [
-            "I applied operator fusion and reused intermediate states, including the fixed prefix K/V context across repeated action-refinement steps, to reduce redundant computation and data movement."
+            "I fused VLM Gate–GELU in the matmul epilogue and completed full-K accumulation before applying Expert Gate–GELU and Up–Multiply. I also implemented page-mapped prefix-KV reuse with NoC reader and circular-buffer coordination, reducing intermediate writes and repeated prefix movement."
           ]
         }
       ]
@@ -104,12 +112,12 @@ window.PORTFOLIO_CONTENT = {
   ],
   "earlierResearch": [
     {
-      "institution": "EmbodiedInsightBenchmark",
+      "institution": "Embodied Insight Benchmark",
       "position": "Collaborative Research Project · CSI-Agent Lab · BEHAVIOR-1K / OmniGibson",
       "advisor": "",
       "paragraphs": [
-        "Inspired by Imagining and Building Wise Machines: The Centrality of AI Metacognition (Johnson et al., 2026), I contributed to the design and implementation of simulation-based evaluation tasks for Context Adaptability and Scenario Flexibility.",
-        "These tasks probe whether embodied agents can distill reusable insights from experience, flexibly recombine them to solve unfamiliar problems, and recognize new possibilities for using familiar tools. They also examine whether agents can reason about multiple ways their actions might fail, anticipate their consequences, and incorporate these possibilities into planning."
+        "I designed and implemented evaluation tasks in BEHAVIOR-1K/OmniGibson for Context Adaptability and Scenario Flexibility. These included transferring familiar tool functions to changed contexts, with variations in tool selection and scraper orientation.",
+        "I also introduced time-dependent power-outage conditions during cake preparation and implemented state restoration so alternative plans could be compared from the same initial state."
       ],
       "links": [
         {
@@ -144,7 +152,11 @@ window.PORTFOLIO_CONTENT = {
       "contribution": "Implemented and evaluated the RepairAgent baseline in embodied environments, focusing on failure detection, recovery from changed environment states, and continuation of partially completed tasks.",
       "links": [
         {
-          "label": "Paper / arXiv",
+          "label": "Paper / PMLR",
+          "url": "https://proceedings.mlr.press/v306/choi26c.html"
+        },
+        {
+          "label": "arXiv",
           "url": "https://arxiv.org/abs/2606.07999"
         }
       ]
@@ -154,17 +166,12 @@ window.PORTFOLIO_CONTENT = {
     {
       "title": "Model Compression for NPU Deployment",
       "meta": "STOB League 2025",
-      "description": "Developed a joint bad-pixel detection, correction, and demosaicing model. Applied INT4 quantization and sparsity pruning, achieving 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency with approximately 1 dB PSNR degradation."
+      "description": "Developed a joint bad-pixel detection, correction, and demosaicing model. Applied INT4 GPTQ quantization and SparseGPT pruning, achieving 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency with approximately 1 dB PSNR degradation."
     },
     {
       "title": "CUDA Kernel Optimization",
       "meta": "Parallel Computer Architecture & Programming",
-      "description": "Implemented tiled GEMM with 32×32 shared-memory tiles, achieving up to 1.96× speedup through increased data reuse."
-    },
-    {
-      "title": "AI Accelerator RTL Implementation",
-      "meta": "AI System Semiconductor Design",
-      "description": "Converted a PyTorch DNN into 16-bit fixed-point SystemVerilog RTL, including memory placement and inter-layer data movement."
+      "description": "Implemented tiled GEMM with 32×32 shared-memory tiles, achieving up to 1.96× speedup over a global-memory baseline through increased data reuse."
     }
   ]
 };
