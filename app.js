@@ -119,9 +119,12 @@
     const authorline = el('p', 'authors');
     (item.authors || []).forEach((author, i) => {
       if (i) authorline.appendChild(document.createTextNode(', '));
-      authorline.appendChild(el(author === p.name ? 'strong' : 'span', '', author));
+      const name = author.replace(/\*$/, '');
+      authorline.appendChild(el(name === p.name ? 'strong' : 'span', '', name));
+      if (name !== author) authorline.appendChild(el('sup', '', '*'));
     });
     article.appendChild(authorline);
+    if (item.authorNote) text(article, 'p', 'meta', item.authorNote);
     text(article, 'p', 'venue', item.venue);
     links(article, item.links);
     if (item.contribution) text(article, 'p', 'contribution', item.contribution);
@@ -133,7 +136,7 @@
     const article = el('article', 'technical-entry');
     text(article, 'h3', 'technical-title', item.title);
     if (item.meta) text(article, 'p', 'meta', item.meta);
-    text(article, 'p', 'small-paragraph', item.description);
+    paragraphs(article, item.paragraphs || [item.description].filter(Boolean));
     if (item.result) text(article, 'p', 'result', item.result);
     links(article, item.links);
     $('technical-list').appendChild(article);

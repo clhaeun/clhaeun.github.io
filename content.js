@@ -23,28 +23,30 @@ window.PORTFOLIO_CONTENT = {
       }
     ],
     "intro": [
-      "I want to study how world models learn interaction rules that can be reused under changing physical conditions and unfamiliar sequences of events. My longer-term goal is to build interactive worlds where actions have lasting consequences and changes continue beyond an agent’s view.",
-      "My research experience includes embodied planning and recovery, simulation-based evaluation, stochastic recursive reasoning, and efficient VLA inference. Through these projects, I have worked on how agents respond to changed states, explore possible solutions, and carry out repeated inference efficiently."
+      "I want to build fast visual world models that learn from video and actions how objects and characters interact. If a user pushes one object into another, the model should predict how both move, how nearby characters respond to the event and to one another, and where the objects reappear after moving out of view. I want users to create and change these worlds as they unfold without scripting every consequence, and agents to use the learned dynamics to compare possible futures before acting.",
+      "I want to understand which dynamics a model learns and why its predictions or decisions fail. It might misrepresent the current state, miss a possible outcome, misjudge its likelihood, or make a poor choice despite accurate forecasts. By varying an action or an environmental condition from a common starting state, I would distinguish these failures and use the results to guide my work on representations, state updates, learning algorithms, and objectives for long-horizon generation and reasoning.",
+      "My work on π₀ led me to ask how model and memory design interact with GPU and NPU execution. Building on that experience, I want to explore those choices through KV-cache reuse, kernel design, and compiler optimization. Given fixed memory and response-time budgets, when should a model retain more history, predict further ahead, explore another future, or check a prediction more carefully?"
     ],
     "interests": [
-      "World Models",
-      "Generative Models",
-      "Embodied AI",
-      "Efficient AI Systems"
+      "Visual World Models",
+      "Generative Modeling",
+      "Reasoning and Planning",
+      "Efficient Models and Systems"
     ]
   },
   "research": [
     {
       "id": "repairagent",
       "shortTitle": "Embodied planning & recovery",
-      "title": "Planning and Recovery under Embodied Failures",
-      "subtitle": "RepairAgent · CSI-Agent Lab · ICML 2026",
+      "title": "Planning and Recovery for Cross-Embodiment Transfer",
+      "subtitle": "RepairAgent Baseline · CSI-Agent Lab · ICML 2026",
       "image": "assets/repairagent_icml_panda.png",
       "imageAlt": "Conceptual illustration of robot execution feedback and recovery decisions after a failed action",
       "paragraphs": [
-        "I implemented the RepairAgent baseline for our ICML 2026 work and adapted its generate–repair–revise loop to embodied robot control in RLBench and Genesis.",
-        "I designed recovery feedback using failed statements, scene and gripper states, execution history, and task constraints. The recovery pipeline preserved completed actions and revised the remaining program from the state reached after a failure.",
-        "This led me to ask how a world model could predict the effects of familiar actions when physical conditions change."
+        "I implemented and evaluated the RepairAgent baseline for our ICML 2026 work on cross-embodiment transfer, adapting its generate–repair–revise loop to robot control in RLBench and Genesis.",
+        "I built recovery feedback from failed program statements, scene and gripper states, execution history, and task constraints. The pipeline preserved completed actions and revised the remaining program from the state reached after failure.",
+        "A skill may retain its goal across robots even when the action needed to achieve it changes with the robot’s capabilities or physical surroundings. Working on recovery made me ask which assumptions about the state an agent should revisit after a failure and which parts of its plan still apply.",
+        "I want to study predictive models that help an agent anticipate an action’s consequences before executing it. When the outcome differs from the prediction, the agent should use the new observation to update its estimate of the state and revise its plan. I am interested in representations that capture what different robots share about a task while accounting for how each robot interacts with its surroundings. I would test whether the learned rules carry over to unfamiliar physical conditions and longer action sequences."
       ],
       "links": [
         {
@@ -65,8 +67,10 @@ window.PORTFOLIO_CONTENT = {
       "image": "assets/gram_stochastic_trajectories.png",
       "imageAlt": "Research diagram contrasting deterministic and stochastic latent reasoning trajectories",
       "paragraphs": [
-        "I reproduced GRAM (Generative Recursive reAsoning Models) on N-Queens, Graph Coloring, and Sudoku, implementing prior/posterior heads, stochastic latent sampling, KL regularization, and training and evaluation pipelines.",
-        "In the settings I evaluated, many failures occurred because no correct candidate was generated. I examined candidate generation and selection separately, and studied how noise distributions, recursion depth, and sample count affected reasoning accuracy and solution diversity."
+        "I reproduced GRAM (Generative Recursive reAsoning Models) on N-Queens, Graph Coloring, and Sudoku, implementing the prior and posterior heads, stochastic latent sampling, KL regularization, and the training and evaluation pipelines.",
+        "I checked whether a correct solution appeared among the sampled candidates and, when it did, whether the model selected it. In the settings I tested, many failures occurred because none of the samples contained a correct solution. I also varied the noise distribution, recursion depth, and sample count to examine their effects on reasoning accuracy and solution diversity.",
+        "These experiments made me ask what additional reasoning computation achieves. Does another sample explore a useful alternative or repeat a similar mistake? Does deeper recursion improve a candidate, or do the latent representation and training objective limit which reasoning paths the model can explore?",
+        "I want to ask related questions about stochastic world models. Which futures do their latent variables represent, and does training encourage them to capture meaningfully different outcomes? I also want to test whether an outcome’s predicted likelihood changes appropriately with the action and environment. A planner must weigh the range of possible outcomes and their risks when choosing an action. When should it use extra computation to generate more futures, and when should it examine the candidates it already has?"
       ],
       "links": [
         {
@@ -78,13 +82,17 @@ window.PORTFOLIO_CONTENT = {
     {
       "id": "vla-npu",
       "shortTitle": "VLA inference on NPU",
-      "title": "Efficient VLA Inference for Robotic Action Generation",
-      "subtitle": "π₀ VLA · Many-Core NPU · Sep 2026–Present",
+      "title": "Accelerating VLA Inference on a Dataflow NPU",
+      "subtitle": "π₀ VLA · ICEIC 2027 · Accepted for presentation",
       "image": "assets/example.jpg",
       "imageAlt": "Conceptual VLA dataflow from vision-language prefix states to repeated action refinement on an NPU",
       "paragraphs": [
-        "I optimized π₀ inference on a many-core NPU by examining the different execution patterns of its VLM backbone and action expert. The resulting optimizations reduced median action-chunk latency from 800.93 to 707.06 ms (11.72%), with the same context length and refinement steps.",
-        "The VLM backbone processes the observation context once, while the action expert repeatedly refines an action chunk using the same prefix KV. I designed different fusion and data-reuse strategies for these two stages, reducing intermediate writes and repeated prefix-KV movement."
+        "I profiled π₀ on a many-core NPU to understand how its vision–language backbone and action expert compute and reuse information. The backbone processes the observation context once per action chunk, while the action expert repeatedly refines the actions using the same cached prefix keys and values (KV).",
+        "I implemented attention tiling, module-specific MLP fusion and accumulation, and page-mapped prefix KV reuse. The backbone and action expert required different execution strategies because their tensor shapes, reduction dependencies, and bottlenecks differed. Keeping the prefix KV in L1 across ten refinement steps allowed the expert to update only the suffix during the last nine while still attending to the full context.",
+        "With the context length and number of refinement steps held fixed, the final implementation achieved a median model latency of 707.06 ms per action chunk, 11.72% below the previously measured baseline of 800.93 ms.",
+        "In AI System Design, I studied long-context architectures, Mamba, and GRPO alongside memory management, compilers, and execution systems. This helped me connect architecture and learning algorithms to the computation they require. In π₀, I used that perspective to identify what changes at each refinement step before deciding how to execute it.",
+        "What can a model safely reuse, and what must it update when its inputs change? In π₀, the prefix remains valid within an action chunk and is recomputed for the next one. A world model must also account for changes that continue outside the camera’s view. I want to understand what past observations to retain, how to update the estimated state in the meantime, and how to revise it when a new observation arrives.",
+        "I want to study these choices through model and memory design, GPU and NPU kernels, and compiler optimization. With memory and response time held fixed, I would compare retaining more observation history, extending a rollout, sampling another future, and examining a prediction more carefully. I would measure how each choice affects state tracking, long-horizon consistency, and action selection."
       ],
       "links": [],
       "detailsTitle": "Optimization details",
@@ -92,19 +100,26 @@ window.PORTFOLIO_CONTENT = {
         {
           "title": "Model-Level Dataflow",
           "paragraphs": [
-            "The VLM processes an 832-token observation prefix once per action chunk. Across ten refinement steps, the action expert updates a 64-token suffix while reusing the same prefix KV. I used this execution pattern to distinguish data that must be recomputed from data that remains valid."
+            "Once per action chunk, the vision–language backbone processes an 832-token observation prefix and caches its keys and values. The 18-layer action expert reuses them across ten refinement steps, updating the entire 64-token action suffix at each step. A new observation refreshes the prefix KV for the next chunk."
           ]
         },
         {
           "title": "Shape-Aware Compute Mapping",
           "paragraphs": [
-            "Profiling showed that the VLM projections were compute-bound, while repeated expert execution was more sensitive to memory traffic. I expanded the attention KV block from 32 to 64 tokens, with the query block fixed at 32, to reduce KV traversals and output rescaling steps."
+            "Profiling showed that the backbone MLPs were compute-bound and the action expert MLPs were more sensitive to memory traffic. I used their tensor shapes and reduction dependencies to choose an execution strategy for each module.",
+            "For attention, I kept the query block at 32 tokens and increased the KV block from 32 to 64. For the expert’s 896-token KV sequence, this cut KV-block iterations from 28 to 14 and inter-block output rescalings from 27 to 13 per query block, with the same attention matrix-multiplication work."
           ]
         },
         {
-          "title": "Fusion and State Reuse",
+          "title": "Module-Specific MLP Fusion",
           "paragraphs": [
-            "I fused VLM Gate–GELU in the matmul epilogue and completed full-K accumulation before applying Expert Gate–GELU and Up–Multiply. I also implemented page-mapped prefix-KV reuse with NoC reader and circular-buffer coordination, reducing intermediate writes and repeated prefix movement."
+            "In the backbone, I fused Gate–GELU into the matrix-multiplication epilogue, eliminating a separate activation kernel and intermediate gate-output transfers. In the action expert, I completed full-K accumulation before applying Gate–GELU and Up–Multiply, so the fused operations acted on completed projections before writeback and avoided storing separate Gate and Up intermediates."
+          ]
+        },
+        {
+          "title": "Prefix KV Residency and Reuse",
+          "paragraphs": [
+            "I kept the prefix KV of all 18 layers in L1 across ten refinement steps, using 64-token logical pages. Page-mapped access let attention read the full 896-token context while reusing thirteen fixed prefix pages and updating only the suffix page during the final nine steps. Each new action chunk refreshed the prefix pages."
           ]
         }
       ]
@@ -116,8 +131,10 @@ window.PORTFOLIO_CONTENT = {
       "position": "Collaborative Research Project · CSI-Agent Lab · BEHAVIOR-1K / OmniGibson",
       "advisor": "",
       "paragraphs": [
-        "I designed and implemented evaluation tasks in BEHAVIOR-1K/OmniGibson for Context Adaptability and Scenario Flexibility. These included transferring familiar tool functions to changed contexts, with variations in tool selection and scraper orientation.",
-        "I also introduced time-dependent power-outage conditions during cake preparation and implemented state restoration so alternative plans could be compared from the same initial state."
+        "In BEHAVIOR-1K/OmniGibson, I introduced time-dependent power outages during cake preparation and implemented state restoration so I could compare alternative plans from the same initial state.",
+        "I also designed tasks that varied tool selection and scraper orientation to test whether agents could apply familiar tool functions in changed contexts, evaluating Context Adaptability and Scenario Flexibility.",
+        "When a plan succeeds in one setting and fails in another, I want to know which change mattered and whether the agent adjusted to it. Restoring the same starting state allowed me to vary the plan while holding the initial conditions fixed.",
+        "I want to use this approach to test how a world model’s predictions change when I vary an action or an environmental condition. I am particularly interested in whether a model predicts effects on surrounding objects whose movements were never specified, including in unfamiliar combinations of conditions. I would evaluate the predicted state and the decision based on it separately, since an agent can succeed even when its prediction of what happened was wrong."
       ],
       "links": [
         {
@@ -131,12 +148,31 @@ window.PORTFOLIO_CONTENT = {
       "position": "Undergraduate Research Intern · Jun–Aug 2025",
       "advisor": "",
       "paragraphs": [
-        "Through weekly seminars, I studied deep reinforcement learning, model-based RL, world models, diffusion models, and flow-based generative models.",
-        "I also conducted Diffusion Posterior Sampling experiments for denoising and inpainting and presented the results in a lab seminar. This experience introduced me to learned dynamics and generative modeling for prediction and decision making."
+        "Through weekly seminars, I studied deep reinforcement learning, model-based RL, world models, diffusion models, and flow-based generative models. I also conducted Diffusion Posterior Sampling experiments for denoising and inpainting and presented the results in a lab seminar.",
+        "In these experiments, I asked which parts of a reconstruction the observation supported and which details came from the learned prior. When several reconstructions fit the same input, how should a model represent that uncertainty?",
+        "I now want to study this problem in a changing world. A model may have to infer what happened while an object was out of view and revise that inference when it reappears. I want to study how representations and learning objectives can help a model retain what it observed, keep several possible states open, and revise its predictions as new evidence arrives."
       ]
     }
   ],
   "publications": [
+    {
+      "title": "Accelerating VLA Inference on a Dataflow NPU",
+      "authors": [
+        "Chaeun Lee*",
+        "Seongtae Hwang*",
+        "Jinho Chang",
+        "Seokin Hong"
+      ],
+      "authorNote": "*Equal contribution.",
+      "venue": "Accepted for presentation at ICEIC 2027.",
+      "contribution": "Implemented attention tiling, module-specific MLP fusion and accumulation, and prefix KV reuse for π₀ on a many-core NPU, achieving 707.06 ms median model latency per action chunk, 11.72% below the previously measured 800.93 ms baseline at the same context length and refinement count.",
+      "links": [
+        {
+          "label": "Project",
+          "url": "#vla-npu"
+        }
+      ]
+    },
     {
       "title": "Efficient Skill Grounding via Code Refactoring with Small Language Models",
       "authors": [
@@ -149,7 +185,7 @@ window.PORTFOLIO_CONTENT = {
         "Honguk Woo"
       ],
       "venue": "International Conference on Machine Learning (ICML), 2026",
-      "contribution": "Implemented and evaluated the RepairAgent baseline in embodied environments, focusing on failure detection, recovery from changed environment states, and continuation of partially completed tasks.",
+      "contribution": "Implemented and evaluated the RepairAgent baseline for cross-embodiment transfer, detecting failures and revising the remaining plan from the changed state while preserving completed actions.",
       "links": [
         {
           "label": "Paper / PMLR",
@@ -164,14 +200,23 @@ window.PORTFOLIO_CONTENT = {
   ],
   "technicalProjects": [
     {
-      "title": "Model Compression for NPU Deployment",
+      "title": "Pixel Recovery and Efficient NPU Inference",
       "meta": "STOB League 2025",
-      "description": "Developed a joint bad-pixel detection, correction, and demosaicing model. Applied INT4 GPTQ quantization and SparseGPT pruning, achieving 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency with approximately 1 dB PSNR degradation."
+      "paragraphs": [
+        "I worked on pixel recovery as an inverse problem, building detection and correction models and creating masks for a pipeline that combined bad-pixel detection, correction, and demosaicing. I was interested in how to represent corrupted image data and use the remaining observations to recover it.",
+        "For NPU deployment, I applied INT4 GPTQ quantization and SparseGPT pruning. The resulting model achieved 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency, with approximately 1 dB of PSNR degradation.",
+        "I want to trace how errors in detection and masks propagate into the corrected image, and determine which image information must survive quantization or pruning. Understanding where useful structure is lost would help me decide how to design and evaluate the detection and correction stages together, and what to change in the architecture or training objective.",
+        "A related question arises when a visual world model interprets imperfect observations. Several reconstructions may fit the observed pixels yet imply different futures. I want to study how the model should preserve that uncertainty when estimating state and predicting change. Evaluating reconstruction and downstream prediction alongside execution cost would show which information a compact model needs to retain."
+      ]
     },
     {
       "title": "CUDA Kernel Optimization",
       "meta": "Parallel Computer Architecture & Programming",
-      "description": "Implemented tiled GEMM with 32×32 shared-memory tiles, achieving up to 1.96× speedup over a global-memory baseline through increased data reuse."
+      "paragraphs": [
+        "I implemented tiled GEMM with 32×32 shared-memory tiles to increase data reuse, achieving up to 1.96× speedup over a global-memory baseline in the settings I tested.",
+        "This work made data movement part of how I assess computational cost. Even at the same arithmetic operation count, tensor shapes, data layout, and memory access affect how much data a kernel can reuse before writeback.",
+        "For world models and VLA models, I want to connect choices such as token count, attention structure, and repeated prediction to the kernels that execute them. I would use kernel implementation and compiler optimization to support those choices, then measure end-to-end latency, memory use, and prediction quality to test whether the design leaves room for longer rollouts or additional reasoning on the target hardware."
+      ]
     }
   ]
 };
