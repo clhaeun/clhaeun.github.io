@@ -129,7 +129,7 @@ window.PORTFOLIO_CONTENT = {
       "position": "Collaborative Research Project · CSI-Agent Lab · BEHAVIOR-1K / OmniGibson",
       "advisor": "",
       "paragraphs": [
-        "In BEHAVIOR-1K/OmniGibson, I introduced time-dependent power outages during cake preparation and implemented state restoration so I could compare alternative plans from the same initial state.",
+        "I implemented time-dependent failure scenarios in BEHAVIOR-1K/OmniGibson, where environmental conditions could change at different stages of task execution, requiring agents to reconsider their plans. I also implemented state restoration to compare alternative plans from the same initial state.",
         "I also designed tasks that varied tool selection and scraper orientation to test whether agents could apply familiar tool functions in changed contexts, evaluating Context Adaptability and Scenario Flexibility.",
         "When a plan succeeds in one setting and fails in another, I want to know which change mattered and whether the agent adjusted to it. Restoring the same starting state allowed me to vary the plan while holding the initial conditions fixed.",
         "I want to use this approach to test how a world model’s predictions change when I vary an action or an environmental condition. I am particularly interested in whether a model predicts effects on surrounding objects whose movements were never specified, including in unfamiliar combinations of conditions. I would evaluate the predicted state and the decision based on it separately, since an agent can succeed even when its prediction of what happened was wrong."
@@ -147,8 +147,7 @@ window.PORTFOLIO_CONTENT = {
       "advisor": "",
       "paragraphs": [
         "Through weekly seminars, I studied deep reinforcement learning, model-based RL, world models, diffusion models, and flow-based generative models. I also conducted Diffusion Posterior Sampling experiments for denoising and inpainting and presented the results in a lab seminar.",
-        "In these experiments, I asked which parts of a reconstruction the observation supported and which details came from the learned prior. When several reconstructions fit the same input, how should a model represent that uncertainty?",
-        "I now want to study this problem in a changing world. A model may have to infer what happened while an object was out of view and revise that inference when it reappears. I want to study how representations and learning objectives can help a model retain what it observed, keep several possible states open, and revise its predictions as new evidence arrives."
+        "These experiments made me interested in how observations and learned priors constrain possible reconstructions, and how generative models handle uncertainty when observations are incomplete. I want to explore how world models represent this uncertainty and update their predictions as new observations arrive."
       ]
     }
   ],
@@ -198,22 +197,18 @@ window.PORTFOLIO_CONTENT = {
   ],
   "technicalProjects": [
     {
-      "title": "Pixel Recovery and Efficient NPU Inference",
+      "title": "Pixel Recovery & Model Compression",
       "meta": "STOB League 2025",
       "paragraphs": [
-        "I worked on pixel recovery as an inverse problem, building detection and correction models and creating masks for a pipeline that combined bad-pixel detection, correction, and demosaicing. I was interested in how to represent corrupted image data and use the remaining observations to recover it.",
-        "For NPU deployment, I applied INT4 GPTQ quantization and SparseGPT pruning. The resulting model achieved 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency, with approximately 1 dB of PSNR degradation.",
-        "I want to trace how errors in detection and masks propagate into the corrected image, and determine which image information must survive quantization or pruning. Understanding where useful structure is lost would help me decide how to design and evaluate the detection and correction stages together, and what to change in the architecture or training objective.",
-        "A related question arises when a visual world model interprets imperfect observations. Several reconstructions may fit the observed pixels yet imply different futures. I want to study how the model should preserve that uncertainty when estimating state and predicting change. Evaluating reconstruction and downstream prediction alongside execution cost would show which information a compact model needs to retain."
+        "I worked on pixel recovery as an inverse problem, designing detection and correction models and masks for a pipeline that combined bad-pixel detection, correction, and demosaicing.",
+        "I applied INT4 GPTQ quantization and SparseGPT pruning for NPU deployment, achieving 11.43× compression, 87.5% lower memory usage, and 63.6% lower inference latency with approximately 1 dB PSNR degradation."
       ]
     },
     {
       "title": "CUDA Kernel Optimization",
       "meta": "Parallel Computer Architecture & Programming",
       "paragraphs": [
-        "I implemented tiled GEMM with 32×32 shared-memory tiles to increase data reuse, achieving up to 1.96× speedup over a global-memory baseline in the settings I tested.",
-        "This work made data movement part of how I assess computational cost. Even at the same arithmetic operation count, tensor shapes, data layout, and memory access affect how much data a kernel can reuse before writeback.",
-        "For world models and VLA models, I want to connect choices such as token count, attention structure, and repeated prediction to the kernels that execute them. I would use kernel implementation and compiler optimization to support those choices, then measure end-to-end latency, memory use, and prediction quality to test whether the design leaves room for longer rollouts or additional reasoning on the target hardware."
+        "Implemented tiled GEMM with 32×32 shared-memory tiles, achieving up to 1.96× speedup through increased data reuse."
       ]
     }
   ]
